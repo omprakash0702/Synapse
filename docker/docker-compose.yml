@@ -1,0 +1,41 @@
+version: "3.9"
+
+# Local development stack.
+# DynamoDB Local replaces PostgreSQL — no database installation needed.
+# The table is created automatically by main.py on startup.
+
+services:
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - AWS_REGION=us-east-1
+      - AWS_ENDPOINT_URL=http://dynamodb-local:8000   # internal Docker network
+      - AWS_ACCESS_KEY_ID=local
+      - AWS_SECRET_ACCESS_KEY=local
+      - DYNAMODB_TABLE_NAME=synapse
+      - JWT_SECRET=${JWT_SECRET}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ENVIRONMENT=development
+      - DEBUG=true
+    depends_on:
+      - dynamodb-local
+    volumes:
+      - ../backend:/app   # hot-reload in dev
+
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    ports:
+      - "8001:8000"       # host:container — access at localhost:8001 from your machine
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-inMemory"]
+    # -sharedDb  : all connections share one DB file (simpler for dev)
+    # -inMemory  : data is wiped on restart (fast, no persistence needed in dev)
+    #
+    # To persist data across restarts, remove -inMemory and add:
+    #   volumes:
+    #     - dynamodb_data:/home/dynamodblocal/data

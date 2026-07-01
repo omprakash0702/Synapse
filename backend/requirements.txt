@@ -1,0 +1,30 @@
+# ── Web framework ─────────────────────────────────────────────────────────
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+
+# ── DynamoDB ──────────────────────────────────────────────────────────────
+aioboto3==13.2.0           # async boto3 — DynamoDB resource with async/await
+
+# ── Validation ────────────────────────────────────────────────────────────
+pydantic[email]==2.9.2
+pydantic-settings==2.5.2
+
+# ── Authentication ────────────────────────────────────────────────────────
+python-jose[cryptography]==3.3.0
+passlib[argon2]==1.7.4
+argon2-cffi>=23.1.0
+
+# ── LLM Providers (adapters implemented in Phase 2) ───────────────────────
+groq==0.11.0
+google-generativeai==0.8.3
+openai==1.51.0
+
+# ── HTTP client ───────────────────────────────────────────────────────────
+httpx==0.27.2
+
+# ── Testing ───────────────────────────────────────────────────────────────
+pytest==8.3.3
+pytest-asyncio==0.24.0
+
+# ── Dev tools ─────────────────────────────────────────────────────────────
+ruff==0.6.9

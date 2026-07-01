@@ -1,0 +1,303 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background:             0 0% 0%;
+    --foreground:             133 90% 72%;
+    --card:                   120 25% 3%;
+    --card-foreground:        133 90% 72%;
+    --popover:                120 25% 4%;
+    --popover-foreground:     133 90% 72%;
+    --primary:                133 100% 50%;
+    --primary-foreground:     0 0% 0%;
+    --secondary:              120 25% 6%;
+    --secondary-foreground:   133 70% 60%;
+    --muted:                  120 20% 8%;
+    --muted-foreground:       133 40% 40%;
+    --accent:                 120 20% 8%;
+    --accent-foreground:      133 90% 72%;
+    --destructive:            0 100% 52%;
+    --destructive-foreground: 0 0% 0%;
+    --border:                 120 80% 10%;
+    --input:                  120 20% 7%;
+    --ring:                   133 100% 50%;
+    --radius:                 0rem;
+
+    --nav-height:      48px;
+    --controls-height: 64px;
+    --panel-width:     320px;
+  }
+
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Soft cinematic vignette — gentle depth, not a CRT screen */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 65%, rgba(0,0,0,0.45) 100%);
+    pointer-events: none;
+    z-index: 9997;
+  }
+
+  /* Terminal caret */
+  input, textarea { caret-color: #00ff41; }
+
+  /* Placeholder */
+  ::placeholder { color: rgba(0, 255, 65, 0.32) !important; }
+
+  /* Focus ring — glowing green outline */
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 1px #00ff41, 0 0 12px #00ff4166, 0 0 24px #00ff4122;
+  }
+
+  /* Text selection */
+  ::selection { background: rgba(0,255,65,0.28); color: #00ff41; }
+
+  /* Green scrollbar */
+  ::-webkit-scrollbar         { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track   { background: transparent; }
+  ::-webkit-scrollbar-thumb   { background: rgba(0,255,65,0.28); border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(0,255,65,0.7); }
+
+  /* ── Keyframes ──────────────────────────────────────────────────────────── */
+
+  @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+  }
+  @keyframes matrixGlow {
+    0%, 100% { box-shadow: 0 0 4px #00ff41, 0 0 10px #00ff4155; }
+    50%       { box-shadow: 0 0 12px #00ff41, 0 0 24px #00ff4199, 0 0 44px #00ff4133; }
+  }
+  @keyframes flicker {
+    0%, 90%, 100% { opacity: 1; }
+    91%  { opacity: 0.82; }
+    92%  { opacity: 1; }
+    96%  { opacity: 0.92; }
+  }
+  @keyframes scanLine {
+    from { transform: translateY(-100%); }
+    to   { transform: translateY(100vh); }
+  }
+  @keyframes pulse-slow { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  @keyframes meshDrift {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(-2%, 2%) scale(1.05); }
+    100% { transform: translate(2%, -1%) scale(1); }
+  }
+}
+
+@layer utilities {
+  /* Cinematic gradient mesh — slow drifting color blobs behind the node field */
+  .ambient-mesh {
+    position: absolute;
+    inset: -10%;
+    background:
+      radial-gradient(40% 35% at 20% 25%, rgba(0,255,133,0.10), transparent 70%),
+      radial-gradient(35% 30% at 80% 20%, rgba(0,180,255,0.07), transparent 70%),
+      radial-gradient(45% 40% at 50% 90%, rgba(0,255,133,0.06), transparent 70%);
+    filter: blur(60px);
+    animation: meshDrift 26s ease-in-out infinite alternate;
+  }
+
+  /* ── Panel glass — semi-transparent so rain bleeds through ────────────── */
+  .panel {
+    @apply flex flex-col border-r overflow-hidden;
+    background: rgba(0, 5, 0, 0.75);
+    border-color: rgba(0, 255, 65, 0.2);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .panel-header {
+    @apply flex items-center justify-between px-4 h-11 border-b shrink-0;
+    border-color: rgba(0, 255, 65, 0.18);
+    box-shadow: 0 1px 0 rgba(0, 255, 65, 0.08);
+  }
+  .panel-label {
+    @apply text-xs font-medium uppercase;
+    letter-spacing: 0.16em;
+    color: rgba(0, 255, 65, 0.5);
+    text-shadow: 0 0 6px rgba(0, 255, 65, 0.5);
+  }
+
+  /* ── Glow utilities ─────────────────────────────────────────────────────── */
+  .text-glow {
+    text-shadow:
+      0 0 8px currentColor,
+      0 0 16px currentColor,
+      0 0 32px currentColor;
+  }
+  .text-glow-sm {
+    text-shadow: 0 0 4px currentColor, 0 0 10px currentColor;
+  }
+  .glow {
+    box-shadow: 0 0 6px #00ff41, 0 0 14px #00ff4166, 0 0 28px #00ff4122;
+  }
+  .glow-sm {
+    box-shadow: 0 0 3px #00ff41, 0 0 8px #00ff4155;
+  }
+  .animate-matrix-glow {
+    animation: matrixGlow 2.4s ease-in-out infinite;
+  }
+  .animate-blink {
+    animation: blink 1s step-end infinite;
+  }
+  .animate-flicker {
+    animation: flicker 5s ease-in-out infinite;
+  }
+
+  /* Corner bracket decoration (add to any container) */
+  .bracket-corners {
+    position: relative;
+  }
+  .bracket-corners::before,
+  .bracket-corners::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: rgba(0, 255, 65, 0.55);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .bracket-corners::before {
+    top: 0;
+    left: 0;
+    border-width: 1px 0 0 1px;
+  }
+  .bracket-corners::after {
+    bottom: 0;
+    right: 0;
+    border-width: 0 1px 1px 0;
+  }
+
+  /* ── ReactFlow — matrix override ───────────────────────────────────────── */
+  /* Semi-transparent so the matrix rain shows through the graph canvas */
+  .react-flow__background {
+    background: rgba(0, 0, 0, 0.42) !important;
+  }
+  .react-flow__background pattern circle,
+  .react-flow__background pattern rect {
+    fill: rgba(0, 255, 65, 0.1);
+  }
+
+  .react-flow__controls {
+    background: rgba(0, 5, 0, 0.9);
+    border: 1px solid rgba(0, 255, 65, 0.22);
+    border-radius: 2px;
+    box-shadow: 0 0 14px rgba(0, 255, 65, 0.12), inset 0 0 8px rgba(0, 255, 65, 0.04);
+    backdrop-filter: blur(4px);
+  }
+  .react-flow__controls-button {
+    background: transparent;
+    border: none;
+    color: rgba(0, 255, 65, 0.6);
+    fill: rgba(0, 255, 65, 0.6);
+    transition: all 0.15s;
+  }
+  .react-flow__controls-button:hover {
+    background: rgba(0, 255, 65, 0.1);
+    color: #00ff41;
+    fill: #00ff41;
+    box-shadow: 0 0 8px rgba(0, 255, 65, 0.5);
+  }
+
+  /* Glowing edges */
+  .react-flow__edge-path {
+    stroke: rgba(0, 255, 65, 0.5) !important;
+    filter: drop-shadow(0 0 3px rgba(0, 255, 65, 0.6));
+  }
+  .react-flow__edge:hover .react-flow__edge-path {
+    stroke: #00ff41 !important;
+    filter: drop-shadow(0 0 6px #00ff41);
+  }
+  .react-flow__connection-path {
+    stroke: #00ff41 !important;
+  }
+
+  .react-flow__minimap {
+    background: rgba(0, 4, 0, 0.88);
+    border: 1px solid rgba(0, 255, 65, 0.18);
+    backdrop-filter: blur(4px);
+  }
+  .react-flow__minimap-mask { fill: rgba(0, 0, 0, 0.7); }
+  .react-flow__minimap-node { fill: rgba(0, 255, 65, 0.25); }
+
+  /* Horizontal separator with green glow */
+  .hud-sep {
+    border: none;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,255,65,0.4) 30%, rgba(0,255,65,0.4) 70%, transparent);
+  }
+
+  /* Stat/data card */
+  .stat-cell {
+    background: rgba(0,255,65,0.04);
+    border: 1px solid rgba(0,255,65,0.15);
+    text-align: center;
+    padding: 0.5rem;
+  }
+  .stat-cell .stat-value {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #00ff41;
+    text-shadow: 0 0 8px #00ff41, 0 0 16px #00ff4166;
+    display: block;
+  }
+  .stat-cell .stat-label {
+    font-size: 0.625rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: rgba(0,255,65,0.45);
+  }
+
+  /* Neon range input */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 10px;
+    height: 10px;
+    background: #00ff41;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 6px #00ff41, 0 0 14px #00ff4199;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    background: #00ff41;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 6px #00ff41, 0 0 14px #00ff4199;
+  }
+  input[type="range"]:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+}

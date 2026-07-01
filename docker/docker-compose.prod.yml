@@ -1,0 +1,27 @@
+version: "3.9"
+
+# Production reference — backend only.
+# DynamoDB is the managed AWS service; no local container needed.
+# Deploy backend to Render using this image.
+
+services:
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - AWS_REGION=${AWS_REGION}
+      - DYNAMODB_TABLE_NAME=${DYNAMODB_TABLE_NAME}
+      # In production, use IAM roles instead of access keys when possible.
+      # If running outside AWS (e.g. Render), set these explicitly.
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      # AWS_ENDPOINT_URL is intentionally absent — points to real AWS
+      - JWT_SECRET=${JWT_SECRET}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ENVIRONMENT=production
+      - DEBUG=false
